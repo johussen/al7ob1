@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>أحبك ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mist:#FFF3F0;
+    --blush:#FFD9DD;
+    --rose:#E0445C;
+    --rose-deep:#B92F46;
+    --wine:#5C1722;
+    --cream:#FFFBF6;
+    --gold:#CC9A52;
+    --shadow: rgba(92,23,34,.18);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background: radial-gradient(circle at 50% 0%, var(--blush) 0%, var(--mist) 55%, var(--mist) 100%);
+    font-family:'Tajawal', sans-serif;
+    color:var(--wine);
+    overflow-x:hidden;
+  }
+
+  .stage{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  /* ---------- floating hearts ambience ---------- */
+  .floating-hearts{
+    position:fixed; inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:0;
+  }
+  .heart-particle{
+    position:absolute;
+    bottom:-10vh;
+    left:var(--x);
+    color:var(--rose);
+    opacity:0;
+    font-size:var(--size);
+    animation: floatUp var(--duration) linear var(--delay) infinite;
+    filter: drop-shadow(0 2px 4px rgba(185,47,70,.15));
+  }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.45; }
+    85%{ opacity:.4; }
+    100%{ transform:translateY(-115vh) rotate(25deg); opacity:0; }
+  }
+
+  /* ---------- screens ---------- */
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:32px 20px;
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(12px);
+    transition:opacity .6s ease, transform .6s ease;
+    z-index:1;
+  }
+  .screen.active{
+    opacity:1;
+    visibility:visible;
+    transform:translateY(0);
+  }
+
+  .eyebrow{
+    font-size:.85rem;
+    letter-spacing:.04em;
+    color:var(--rose-deep);
+    margin:0 0 6px;
+  }
+
+  .flourish{
+    color:var(--gold);
+    font-size:1.4rem;
+    margin:0 0 10px;
+  }
+
+  /* ---------- lock screen ---------- */
+  .heart-pulse{
+    font-size:4.2rem;
+    color:var(--rose-deep);
+    margin-bottom:10px;
+    animation: heartbeat 1.7s ease-in-out infinite;
+    filter:drop-shadow(0 6px 14px var(--shadow));
+  }
+  @keyframes heartbeat{
+    0%, 60%, 100% { transform:scale(1); }
+    15% { transform:scale(1.14); }
+    30% { transform:scale(1); }
+    45% { transform:scale(1.28); }
+  }
+
+  .lock-title{
+    font-family:'Amiri', serif;
+    font-weight:700;
+    font-size:1.7rem;
+    margin:4px 0 22px;
+    color:var(--wine);
+  }
+
+  .lock-form{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    width:100%;
+    max-width:300px;
+  }
+
+  .secret-input{
+    width:100%;
+    background:none;
+    border:none;
+    border-bottom:2px solid var(--blush);
+    text-align:center;
+    font-family:'Tajawal', sans-serif;
+    font-size:1.1rem;
+    color:var(--wine);
+    padding:8px 4px 10px;
+    outline:none;
+    transition:border-color .3s ease;
+  }
+  .secret-input::placeholder{ color:#caa6ab; }
+  .secret-input:focus-visible{ border-color:var(--rose); }
+
+  .unlock-btn{
+    background:linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color:#fff;
+    border:none;
+    border-radius:30px;
+    padding:12px 30px;
+    font-family:'Tajawal', sans-serif;
+    font-size:1rem;
+    font-weight:500;
+    cursor:pointer;
+    box-shadow:0 10px 24px var(--shadow);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .unlock-btn:hover{ transform:translateY(-2px); box-shadow:0 14px 28px var(--shadow); }
+  .unlock-btn:focus-visible{ outline:2px solid var(--rose-deep); outline-offset:3px; }
+  .unlock-btn:active{ transform:translateY(0); }
+
+  .hint{
+    min-height:20px;
+    font-size:.85rem;
+    color:var(--rose-deep);
+    margin-top:14px;
+  }
+
+  .shake{ animation: shake .4s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-8px); }
+    75%{ transform:translateX(8px); }
+  }
+
+  /* ---------- tap / envelope screen ---------- */
+  .tap-label{
+    margin-top:18px;
+    font-size:1rem;
+    color:var(--rose-deep);
+    letter-spacing:.02em;
+  }
+
+  .envelope{
+    position:relative;
+    width:200px;
+    height:128px;
+    background:none;
+    border:none;
+    padding:0;
+    cursor:pointer;
+    perspective:600px;
+    transform-style:preserve-3d;
+  }
+  .envelope:focus-visible{ outline:2px solid var(--rose-deep); outline-offset:6px; border-radius:10px; }
+
+  .envelope__back{
+    position:absolute; inset:0;
+    background:linear-gradient(160deg, var(--cream), var(--blush));
+    border-radius:10px;
+    box-shadow:0 18px 38px var(--shadow);
+  }
+  .envelope__heart{
+    position:absolute; top:55%; left:50%;
+    transform:translate(-50%,-40%);
+    color:var(--rose-deep);
+    font-size:2.2rem;
+    z-index:1;
+    transition:transform .6s ease .15s;
+  }
+  .envelope__flap{
+    position:absolute; top:0; left:0;
+    width:100%; height:72%;
+    background:linear-gradient(160deg, var(--rose), var(--rose-deep));
+    clip-path:polygon(0 0, 100% 0, 50% 80%);
+    border-radius:10px 10px 0 0;
+    transform-origin:top center;
+    transform:rotateX(0deg);
+    transition:transform .7s cubic-bezier(.62,-0.2,.74,0);
+    z-index:2;
+  }
+  .envelope.open .envelope__flap{ transform:rotateX(180deg); }
+  .envelope.open .envelope__heart{ transform:translate(-50%,-95%) scale(1.15); }
+
+  /* ---------- letter screen ---------- */
+  .letter-card{
+    background:var(--cream);
+    border-radius:18px;
+    padding:34px 28px 30px;
+    max-width:380px;
+    width:100%;
+    box-shadow:0 22px 50px var(--shadow);
+    transform:rotate(-.4deg);
+  }
+  .letter-title{
+    font-family:'Amiri', serif;
+    font-weight:700;
+    font-size:1.5rem;
+    margin:6px 0 18px;
+    color:var(--rose-deep);
+  }
+  .letter-body p{
+    font-size:1rem;
+    line-height:1.9;
+    margin:0 0 16px;
+    color:var(--wine);
+  }
+  .letter-signature{
+    font-family:'Amiri', serif;
+    font-style:italic;
+    font-size:1.05rem;
+    color:var(--rose-deep);
+    margin-top:18px;
+  }
+  .replay{
+    margin-top:20px;
+    background:none;
+    border:1px solid var(--blush);
+    color:var(--rose-deep);
+    border-radius:30px;
+    padding:9px 22px;
+    font-family:'Tajawal', sans-serif;
+    font-size:.85rem;
+    cursor:pointer;
+    transition:background .25s ease;
+  }
+  .replay:hover{ background:var(--blush); }
+  .replay:focus-visible{ outline:2px solid var(--rose-deep); outline-offset:3px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .heart-pulse, .heart-particle{ animation:none !important; }
+    .envelope__flap, .envelope__heart{ transition:none !important; }
+    .screen{ transition:opacity .2s linear !important; transform:none !important; }
+  }
+
+  @media (max-width:380px){
+    .envelope{ width:170px; height:110px; }
+    .letter-card{ padding:26px 20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="floating-hearts" id="floatingHearts" aria-hidden="true"></div>
+
+<div class="stage">
+
+  <!-- screen 1: lock -->
+  <section class="screen active" id="screenLock">
+    <div class="heart-pulse" aria-hidden="true">♥</div>
+    <p class="eyebrow">من قلبي إلك</p>
+    <h1 class="lock-title">أدخلي الكلمة السرية</h1>
+    <form class="lock-form" id="lockForm" autocomplete="off">
+      <input
+        type="text"
+        id="secretInput"
+        class="secret-input"
+        placeholder="love"
+        aria-label="الكلمة السرية"
+      >
+      <button type="submit" class="unlock-btn">افتحي القلب 💕</button>
+    </form>
+    <p class="hint" id="hintMsg" role="status"></p>
+  </section>
+
+  <!-- screen 2: tap to open -->
+  <section class="screen" id="screenTap">
+    <p class="flourish">❦</p>
+    <button class="envelope" id="envelopeBtn" aria-label="اضغطي لفتح الرسالة">
+      <span class="envelope__back"></span>
+      <span class="envelope__heart">♥</span>
+      <span class="envelope__flap"></span>
+    </button>
+    <p class="tap-label">اضغطي لفتح الرسالة</p>
+  </section>
+
+  <!-- screen 3: letter -->
+  <section class="screen" id="screenLetter">
+    <article class="letter-card">
+      <p class="flourish">❦</p>
+      <h2 class="letter-title">أحبك أكثر من كل الكلمات</h2>
+      <div class="letter-body">
+        <p>من بين كل الكلمات يلي بعرفها، ما حدا فيها قادر يوصف قد إيش بحبك. حبك صار جزء من تفاصيل يومي الصغيرة، من أول الصبح ولآخر الليل.</p>
+        <p>كل مرة بشوفك، بحس إنه قلبي رجع يتعلم يخبط من جديد. وكل لحظة معك بتصير ذكرى بضل أحملها معي.</p>
+        <p>هاي الكلمة السرية يلي فتحتيها، هي نفس الكلمة يلي بحس فيها كل يوم: أحبك. وبضل أحبك أكتر وأكتر، كل يوم يعدي.</p>
+      </div>
+      <p class="letter-signature">إلى الأبد، قلبي إلك ♥ بيسو بحبك </p>
+      <button class="replay" id="replayBtn">اقرأيها من جديد</button>
+    </article>
+  </section>
+
+</div>
+
+<script>
+  // ---------- floating hearts ambience ----------
+  const heartsContainer = document.getElementById('floatingHearts');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduceMotion) {
+    const symbols = ['♥', '❤', '💕'];
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+      const span = document.createElement('span');
+      span.className = 'heart-particle';
+      span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      span.style.setProperty('--x', Math.random() * 100 + 'vw');
+      span.style.setProperty('--size', (0.9 + Math.random() * 1.4) + 'rem');
+      span.style.setProperty('--duration', (9 + Math.random() * 10) + 's');
+      span.style.setProperty('--delay', (Math.random() * 10) + 's');
+      heartsContainer.appendChild(span);
+    }
+  }
+
+  // ---------- screen switching ----------
+  const screenLock = document.getElementById('screenLock');
+  const screenTap = document.getElementById('screenTap');
+  const screenLetter = document.getElementById('screenLetter');
+
+  function showScreen(target) {
+    [screenLock, screenTap, screenLetter].forEach(s => s.classList.remove('active'));
+    target.classList.add('active');
+  }
+
+  // ---------- secret word check ----------
+  const SECRET = 'love';
+  function normalize(str) {
+    return str
+      .trim()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/\s+/g, '')
+      .toLowerCase();
+  }
+
+  const lockForm = document.getElementById('lockForm');
+  const secretInput = document.getElementById('secretInput');
+  const hintMsg = document.getElementById('hintMsg');
+
+  lockForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (normalize(secretInput.value) === normalize(SECRET)) {
+      hintMsg.textContent = '';
+      showScreen(screenTap);
+    } else {
+      hintMsg.textContent = 'جربي تاني... القلب بعرف كلمته 💔';
+      secretInput.classList.add('shake');
+      setTimeout(() => secretInput.classList.remove('shake'), 400);
+    }
+  });
+
+  // ---------- envelope open ----------
+  const envelopeBtn = document.getElementById('envelopeBtn');
+  envelopeBtn.addEventListener('click', function () {
+    if (envelopeBtn.classList.contains('open')) return;
+    envelopeBtn.classList.add('open');
+    setTimeout(() => showScreen(screenLetter), reduceMotion ? 50 : 750);
+  });
+
+  // ---------- replay ----------
+  document.getElementById('replayBtn').addEventListener('click', function () {
+    envelopeBtn.classList.remove('open');
+    secretInput.value = '';
+    hintMsg.textContent = '';
+    showScreen(screenLock);
+  });
+</script>
+
+</body>
+</html>
